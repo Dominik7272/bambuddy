@@ -303,6 +303,8 @@ const columnCells: Record<string, (ctx: CellCtx) => ReactNode> = {
         extraColors={spool.extra_colors}
         effectType={spool.effect_type}
         effectSize="table"
+        shape="square"
+        className="h-6 w-6"
         subtype={spool.subtype}
       />
     </div>
@@ -469,14 +471,17 @@ const columnCells: Record<string, (ctx: CellCtx) => ReactNode> = {
     return <span className="text-sm text-bambu-gray">-</span>;
   },
   remaining: ({ remaining, pct }) => (
-    <div className="flex items-center gap-2">
-      <div className="flex-1 h-2 bg-bambu-dark-tertiary rounded-full overflow-hidden">
+    <div className="min-w-24 max-w-40 space-y-1 tabular-nums">
+      <div className="flex items-baseline justify-between gap-2 whitespace-nowrap">
+        <span className="text-sm font-medium text-white">{Math.round(remaining)} g</span>
+        <span className="text-xs text-bambu-gray">{Math.round(pct)}%</span>
+      </div>
+      <div className="h-1 bg-bambu-dark-tertiary rounded-sm overflow-hidden" aria-hidden="true">
         <div
           className={`h-full rounded-full ${pct > 50 ? 'bg-bambu-green' : pct > 20 ? 'bg-yellow-500' : 'bg-red-500'}`}
           style={{ width: `${Math.min(pct, 100)}%` }}
         />
       </div>
-      <span className="text-xs text-bambu-gray min-w-[40px] text-right">{Math.round(remaining)}g</span>
     </div>
   ),
   spool_name: ({ spool, catalogMap }) => {
@@ -1616,22 +1621,20 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
   };
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
+    <div className="space-y-3 p-3 md:p-5">
       {/* Header. Stacks below sm and the actions wrap (#2813): five buttons
           side by side are ~600px, and nothing in that row can shrink, so on a
           phone the header pushed past the viewport and took the whole page
           with it -- <main> is the scroll container, so everything inside it
           panned sideways. Same pattern the Statistics, Settings and Archives
           headers use, and the filter bar further down this page. */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <Package className="w-7 h-7 text-bambu-green" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-36">
+          <h1 className="workspace-page-title text-white">
             {t('inventory.title')}
           </h1>
-          <p className="text-bambu-gray mt-1">{t('inventory.subtitle')}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
           {/* CSV import/export (#1576). Operates on Bambuddy's local inventory.
               In Spoolman mode the buttons stay visible (feature parity) but are
               disabled with a hint pointing at Spoolman's own CSV export, since
@@ -1706,19 +1709,19 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
 
       {/* Stats Bar */}
       {stats && !isLoading && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-bambu-dark-tertiary bg-bambu-dark-tertiary md:grid-cols-3 lg:grid-cols-5">
           {/* Total Inventory */}
-          <div className="bg-bambu-dark-secondary rounded-lg p-4">
+          <div className="bg-bambu-dark-secondary px-3 py-2">
             <div className="flex items-center gap-2 mb-1">
               <Package className="w-4 h-4 text-bambu-green" />
               <span className="text-xs text-bambu-gray font-medium uppercase tracking-wide">{t('inventory.totalInventory')}</span>
             </div>
-            <div className="text-xl font-bold text-white">{formatWeight(stats.totalWeight, true)}</div>
+            <div className="text-base font-semibold tabular-nums text-white">{formatWeight(stats.totalWeight, true)}</div>
             <div className="text-xs text-bambu-gray mt-1">{stats.totalSpools} {stats.totalSpools !== 1 ? t('inventory.spools') : t('inventory.spool')}</div>
           </div>
 
           {/* Total Consumed */}
-          <div className="bg-bambu-dark-secondary rounded-lg p-4">
+          <div className="bg-bambu-dark-secondary px-3 py-2">
             <div className="flex items-center justify-between gap-2 mb-1">
               <div className="flex items-center gap-2">
                 <TrendingDown className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -1735,12 +1738,12 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
                 </button>
               )}
             </div>
-            <div className="text-xl font-bold text-white">{formatWeight(stats.totalConsumed, true)}</div>
+            <div className="text-base font-semibold tabular-nums text-white">{formatWeight(stats.totalConsumed, true)}</div>
             <div className="text-xs text-bambu-gray mt-1">{t('inventory.sinceTracking')}</div>
           </div>
 
           {/* By Material */}
-          <div className="bg-bambu-dark-secondary rounded-lg p-4">
+          <div className="bg-bambu-dark-secondary px-3 py-2">
             <div className="flex items-center gap-2 mb-1">
               <Layers className="w-4 h-4 text-green-600 dark:text-green-400" />
               <span className="text-xs text-bambu-gray font-medium uppercase tracking-wide">{t('inventory.byMaterial')}</span>
@@ -1758,22 +1761,22 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
           </div>
 
           {/* In Printer */}
-          <div className="bg-bambu-dark-secondary rounded-lg p-4">
+          <div className="bg-bambu-dark-secondary px-3 py-2">
             <div className="flex items-center gap-2 mb-1">
               <Printer className="w-4 h-4 text-purple-600 dark:text-purple-400" />
               <span className="text-xs text-bambu-gray font-medium uppercase tracking-wide">{t('inventory.inPrinter')}</span>
             </div>
-            <div className="text-xl font-bold text-white">{inPrinterCount}</div>
+            <div className="text-base font-semibold tabular-nums text-white">{inPrinterCount}</div>
             <div className="text-xs text-bambu-gray mt-1">{t('inventory.loadedInAms')}</div>
           </div>
 
           {/* Low Stock */}
-          <div className="bg-bambu-dark-secondary rounded-lg p-4">
+          <div className="col-span-2 min-w-0 bg-bambu-dark-secondary px-3 py-2 lg:col-span-1">
             <div className="flex items-center gap-2 mb-1">
               <AlertTriangle className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
               <span className="text-xs text-bambu-gray font-medium uppercase tracking-wide">{t('inventory.lowStock')}</span>
             </div>
-            <div className={`text-xl font-bold ${stats.lowStock > 0 ? 'text-yellow-700 dark:text-yellow-400' : 'text-white'}`}>{stats.lowStock}</div>
+            <div className={`text-base font-semibold tabular-nums ${stats.lowStock > 0 ? 'text-yellow-700 dark:text-yellow-400' : 'text-white'}`}>{stats.lowStock}</div>
             <div className="text-xs text-bambu-gray mt-1 flex items-center gap-2">
               {showThresholdInput ? (
                 <form
@@ -1786,7 +1789,7 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
                       showToast(t('inventory.lowStockThresholdError'), 'error');
                     }
                   }}
-                  className="flex items-center gap-2"
+                  className="flex flex-wrap items-center gap-1.5"
                 >
                   <span className="text-xs text-bambu-gray">{'<'}</span>
                   <input
@@ -1832,19 +1835,21 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
       )}
 
       {/* Toolbar: Search + View toggle */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-        <div className={`relative flex-1 max-w-md ${viewMode === 'forecast' ? 'invisible pointer-events-none' : ''}`}>
+      <div className="workspace-toolbar flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+        <div className={`relative w-full max-w-md flex-1 ${viewMode === 'forecast' ? 'invisible pointer-events-none' : ''}`}>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-bambu-gray/50" />
           <input
             type="text"
             value={search}
             onChange={(e) => { setSearch(e.target.value); resetPage(); }}
             placeholder={t('inventory.search')}
-            className="w-full pl-10 pr-8 py-2 bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg text-white text-sm placeholder:text-bambu-gray/50 focus:outline-none focus:border-bambu-green"
+            aria-label={t('inventory.search')}
+            className="w-full pl-10 pr-8 py-2 bg-bambu-dark border border-bambu-dark-tertiary rounded-lg text-white text-sm placeholder:text-bambu-gray focus:outline-none focus:border-bambu-green"
           />
           {search && (
             <button
               onClick={() => { setSearch(''); resetPage(); }}
+              aria-label={t('common.clear')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-bambu-gray hover:text-white"
             >
               <X className="w-4 h-4" />
@@ -1852,7 +1857,7 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           {/* Columns button (table view only) */}
           {viewMode === 'table' && (
             <button
@@ -1868,6 +1873,7 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
           {viewMode !== 'forecast' && (
             <button
               onClick={toggleGroupSimilar}
+              aria-pressed={groupSimilar}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium border rounded-lg transition-colors ${
                 groupSimilar
                   ? 'bg-bambu-green/20 text-bambu-green border-bambu-green/30'
@@ -1880,25 +1886,21 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
             </button>
           )}
           {/* Table / Cards toggle */}
-          <div className="flex bg-bambu-dark-primary border border-bambu-dark-tertiary rounded-lg overflow-hidden">
+          <div className="inventory-view-switch flex border border-bambu-dark-tertiary rounded-lg overflow-hidden">
             <button
               onClick={() => setViewMode('table')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
-                viewMode === 'table'
-                  ? 'bg-bambu-green text-white'
-                  : 'text-bambu-gray hover:bg-bambu-dark-tertiary'
-              }`}
+              aria-label={t('inventory.table')}
+              aria-pressed={viewMode === 'table'}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-bambu-gray hover:bg-bambu-dark-tertiary"
             >
               <TableProperties className="w-4 h-4" />
               <span className="hidden sm:inline">{t('inventory.table')}</span>
             </button>
             <button
               onClick={() => setViewMode('cards')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
-                viewMode === 'cards'
-                  ? 'bg-bambu-green text-white'
-                  : 'text-bambu-gray hover:bg-bambu-dark-tertiary'
-              }`}
+              aria-label={t('inventory.cards')}
+              aria-pressed={viewMode === 'cards'}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-bambu-gray hover:bg-bambu-dark-tertiary"
             >
               <LayoutGrid className="w-4 h-4" />
               <span className="hidden sm:inline">{t('inventory.cards')}</span>
@@ -1907,11 +1909,9 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
               onClick={() => canViewForecast && setViewMode('forecast')}
               disabled={!canViewForecast}
               title={canViewForecast ? undefined : t('forecast.noReadAccess')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                viewMode === 'forecast'
-                  ? 'bg-bambu-green text-white'
-                  : 'text-bambu-gray hover:bg-bambu-dark-tertiary'
-              }`}
+              aria-label={t('forecast.title')}
+              aria-pressed={viewMode === 'forecast'}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-bambu-gray hover:bg-bambu-dark-tertiary disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {canViewForecast ? <TrendingUp className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
               <span className="hidden sm:inline">{t('forecast.title')}</span>
@@ -2374,11 +2374,11 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
       ) : (
         /* Table view */
         pagedItems.length > 0 ? (
-          <div className="bg-bambu-dark-secondary rounded-lg overflow-hidden border border-bambu-dark-tertiary">
+          <div className="inventory-table bg-bambu-dark-secondary rounded-lg overflow-hidden border border-bambu-dark-tertiary">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-bambu-dark-tertiary bg-bambu-dark-tertiary/30">
+                  <tr className="border-b border-bambu-dark-tertiary bg-bambu-dark">
                     <th className="w-10 px-3 py-3">
                       <input
                         type="checkbox"
@@ -2525,7 +2525,7 @@ function InventoryPage({ spoolmanMode = false, spoolmanModeReady = true }: { spo
             </div>
 
             {/* Pagination inside card footer */}
-            <div className="flex items-center justify-between px-4 py-3 bg-bambu-dark-tertiary/50 border-t border-bambu-dark-tertiary text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-bambu-dark border-t border-bambu-dark-tertiary text-sm">
               <span className="text-bambu-gray">
                 {showAll
                   ? `${totalDisplayItems} ${totalDisplayItems !== 1 ? t('inventory.spools') : t('inventory.spool')}`
@@ -3103,7 +3103,7 @@ function SpoolTableRow({
 }) {
   return (
     <tr
-      className={`border-b border-bambu-dark-tertiary/50 hover:bg-bambu-dark-tertiary/30 transition-colors cursor-pointer ${
+      className={`border-b border-bambu-dark-tertiary hover:bg-bambu-dark transition-colors cursor-pointer ${
         spool.archived_at ? 'opacity-50' : ''
       } ${isSelected ? 'bg-bambu-green/10' : ''}`}
       onClick={onEdit}
@@ -3210,7 +3210,7 @@ function SpoolTableGroup({
     <>
       {/* Group header row */}
       <tr
-        className="border-b border-bambu-dark-tertiary/50 hover:bg-bambu-dark-tertiary/30 transition-colors cursor-pointer bg-bambu-green/5"
+        className="border-b border-bambu-dark-tertiary hover:bg-bambu-dark-tertiary transition-colors cursor-pointer bg-bambu-dark font-medium"
         onClick={onToggle}
       >
         <td className="w-10 px-3 py-3" onClick={(e) => e.stopPropagation()}>
@@ -3284,7 +3284,6 @@ function SpoolTableGroup({
   );
 }
 
-/* Empty state matching SpoolBuddy's design */
 function EmptyFilterState({
   hasFilters,
   onAddSpool,
@@ -3295,27 +3294,9 @@ function EmptyFilterState({
   t: (key: string) => string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4">
-      <div className="relative mb-6">
-        <div className="absolute inset-0 -m-4 bg-bambu-green/5 rounded-full blur-2xl" />
-        <div className="relative flex items-center justify-center w-24 h-24 rounded-2xl bg-gradient-to-br from-bambu-dark-secondary to-bambu-dark-tertiary border border-bambu-dark-tertiary shadow-lg">
-          <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-bambu-green/30" />
-          <div className="absolute -bottom-2 -left-2 w-2 h-2 rounded-full bg-bambu-green/20" />
-          {hasFilters ? (
-            <Search className="w-10 h-10 text-bambu-gray/40" strokeWidth={1.5} />
-          ) : (
-            <div className="relative">
-              <div className="w-14 h-14 rounded-full border-4 border-bambu-gray/20 flex items-center justify-center">
-                <div className="w-6 h-6 rounded-full bg-bambu-gray/10 border-2 border-bambu-gray/20" />
-              </div>
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-bambu-green flex items-center justify-center shadow-md">
-                <span className="text-white text-lg font-bold leading-none">+</span>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-      <h3 className="text-lg font-semibold text-white mb-2 text-center">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-bambu-dark-tertiary bg-bambu-dark-secondary px-4 py-10">
+      {hasFilters ? <Search className="mb-3 h-6 w-6 text-bambu-gray" /> : <Package className="mb-3 h-6 w-6 text-bambu-gray" />}
+      <h3 className="mb-1 text-center text-base font-semibold text-white">
         {hasFilters ? t('inventory.noSpoolsMatch') : t('inventory.noSpools').split('.')[0]}
       </h3>
       <p className="text-sm text-bambu-gray text-center max-w-sm mb-6">

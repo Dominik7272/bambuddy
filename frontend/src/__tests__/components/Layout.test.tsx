@@ -404,7 +404,7 @@ describe('Layout', () => {
     it('is on the Printers row of the sidebar, not in its footer', async () => {
       render(<Layout />);
 
-      await waitFor(() => expect(document.querySelector('header')).toBeNull());
+      expect(within(document.querySelector('header')!).queryByRole('button', { name: 'Cameras' })).not.toBeInTheDocument();
       const aside = document.querySelector('aside')!;
       const button = within(aside).getByRole('button', { name: 'Cameras' });
       expect(button.closest('li')?.querySelector('a[href="/"]')).not.toBeNull();
@@ -484,7 +484,7 @@ describe('Layout', () => {
     });
 
     it('cycles through dark → light → system → dark', async () => {
-      localStorage.setItem('theme-mode', 'dark');
+      vi.mocked(localStorage.getItem).mockImplementation((key) => key === 'theme-mode' ? 'dark' : null);
       render(<Layout />);
 
       await waitFor(() => {

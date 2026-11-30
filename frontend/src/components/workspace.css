@@ -1,0 +1,118 @@
+.app-workspace {
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --workspace-line: color-mix(in srgb, var(--bg-tertiary) 85%, var(--text-muted));
+  --workspace-selected: color-mix(in srgb, var(--accent) 12%, var(--bg-secondary));
+  --workspace-accent-text: color-mix(in srgb, var(--accent) 58%, var(--text-primary));
+  --workspace-button-accent: color-mix(in srgb, var(--accent) 69%, #000);
+  --workspace-button-accent-hover: color-mix(in srgb, var(--workspace-button-accent) 86%, #000);
+  --workspace-button-text: #fff;
+  --workspace-button-surface: var(--bg-secondary);
+  --workspace-button-surface-hover: var(--bg-tertiary);
+  accent-color: var(--workspace-button-accent);
+}
+
+.workspace-header {
+  background: #252e2c;
+  border-bottom: 1px solid #46514d;
+  color: #f0f4f1;
+}
+
+.workspace-header-control {
+  border-radius: var(--radius-md);
+  color: inherit;
+  transition: background-color 120ms ease;
+}
+
+.workspace-header-control:hover {
+  background: #3c4844;
+  color: #fff;
+}
+
+.workspace-header-control:focus-visible {
+  outline: 2px solid #a2dfb8;
+  outline-offset: -2px;
+}
+
+.workspace-sidebar {
+  border-color: var(--workspace-line);
+}
+
+.workspace-nav-link {
+  min-height: 34px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.workspace-nav-link:hover {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.workspace-nav-link[aria-current='page'] {
+  background: var(--workspace-selected);
+  box-shadow: inset 3px 0 var(--accent);
+  color: var(--workspace-accent-text);
+  font-weight: 600;
+}
+
+.workspace-nav-link:focus-visible {
+  outline: 2px solid var(--workspace-accent-text);
+  outline-offset: -2px;
+}
+
+.workspace-page-title {
+  font-size: 1.45rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.workspace-toolbar {
+  padding: 0.5rem;
+  border: 1px solid var(--workspace-line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+}
+
+.inventory-table :is(th, td) {
+  padding: 0.45rem 0.75rem;
+}
+
+.inventory-table th {
+  white-space: nowrap;
+}
+
+.inventory-view-switch button + button {
+  border-inline-start: 1px solid var(--bg-tertiary);
+}
+
+.inventory-view-switch button[aria-pressed='true'] {
+  background: var(--workspace-selected);
+  color: var(--workspace-accent-text);
+}
+
+.inventory-view-switch button:focus-visible {
+  outline: 2px solid var(--workspace-accent-text);
+  outline-offset: -2px;
+}
+
+@media (pointer: coarse) {
+  .workspace-nav-link {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-workspace > :is(aside, main),
+  .workspace-header-control,
+  .workspace-nav-link {
+    transition: none;
+  }
+}

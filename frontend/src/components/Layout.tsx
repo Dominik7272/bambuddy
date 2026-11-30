@@ -1,7 +1,7 @@
 import { Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { PageLoading } from './PageLoading';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Printer, Archive, ListOrdered, BarChart3, Cloud, Settings, Sun, Moon, Monitor, ChevronLeft, ChevronRight, Keyboard, Github, ArrowUpCircle, Wrench, FolderKanban, FolderOpen, X, Menu, Info, Plug, Bug, LogOut, Key, Loader2, Disc3, ShieldAlert, Globe, Bell, Receipt, Megaphone, type LucideIcon } from 'lucide-react';
+import { Printer, Archive, ListOrdered, BarChart3, Cloud, Settings, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Keyboard, Github, ArrowUpCircle, Wrench, FolderKanban, FolderOpen, X, Menu, Info, Plug, Bug, LogOut, Key, Loader2, Disc3, ShieldAlert, Globe, Bell, Receipt, Megaphone, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
@@ -35,6 +35,7 @@ import {
   saveSidebarOrder,
   SIDEBAR_LAYOUT_CHANGED_EVENT,
 } from '../utils/sidebarLayout';
+import './workspace.css';
 
 
 interface NavItem {
@@ -84,19 +85,9 @@ export function Layout() {
   const { t } = useTranslation();
   const isSidebarCompact = useIsSidebarCompact();
 
-  // Bug-report panel state lives here because the trigger moves (#2750,
-  // reporter @goodjaltman). Below the sidebar-compact breakpoint the floating
-  // disc is replaced by a button in the compact header: the bottom-right corner
-  // is the most contended region in the app — the Profiles scroll-to-top FAB,
-  // the floating camera window and its resize handle, the Group Edit save bar,
-  // the bulk-selection toolbars, and the File Manager / Archives per-card
-  // action buttons all live there — and a fixed 48px disc sits on top of
-  // whichever of them happens to be underneath. Moving out of the corner is
-  // the only fix that covers in-flow content as well as fixed overlays.
+  // The report trigger lives in the header so it clears page controls and cameras.
   const [bugReportOpen, setBugReportOpen] = useState(false);
-  // A bug-report logging run survives the panel being closed (#2847). The
-  // floating disc shows that itself; the compact header's button and the
-  // debug-logging banner need telling.
+  // The header and logging banner reflect a recording even when the panel is closed.
   const [bugReportLogging, setBugReportLogging] = useState(false);
   // The camera list (#2737), also opened with the C key: from the Printers row
   // of the sidebar, or from the compact header when the sidebar is a drawer.
@@ -614,40 +605,61 @@ export function Layout() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
+  const showSidebarLabels = isSidebarCompact || sidebarExpanded;
+  const sidebarToggleLabel = sidebarExpanded ? t('nav.collapseSidebar') : t('nav.expandSidebar');
+  const sidebarLinkClass = `workspace-nav-link flex items-center gap-2.5 ${showSidebarLabels ? 'px-2.5' : 'justify-center'}`;
+
   return (
-    <div className="flex min-h-screen">
-      {/* Compact Header */}
-      {isSidebarCompact && (
-        <header className="fixed top-0 left-0 right-0 z-40 h-14 bg-bambu-dark-secondary border-b border-bambu-dark-tertiary flex items-center px-4">
+    <div className="app-workspace flex min-h-screen">
+      <header className="workspace-header fixed inset-x-0 top-0 z-40 flex h-12 items-center gap-2 px-2 sm:px-3">
+        {isSidebarCompact ? (
           <button
             onClick={() => setMobileDrawerOpen(true)}
-            className="p-2 -ml-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors"
+            className="workspace-header-control p-2"
             aria-label="Open menu"
+            aria-controls="workspace-sidebar"
+            aria-expanded={mobileDrawerOpen}
           >
-            <Menu className="w-6 h-6 text-white" />
+            <Menu className="h-5 w-5" />
           </button>
-          <img
-            src={resolvedMode === 'dark' ? '/img/bambuddy_logo_dark_transparent.png' : '/img/bambuddy_logo_light.png'}
-            alt="Bambuddy"
-            className="h-8 ml-3"
-          />
-          {/* A camera from any page (#2737), beside the bug report. */}
-          <div className="ml-auto">
-            <CameraLauncher placement="down" open={cameraListOpen} onOpenChange={setCameraListOpen} />
-          </div>
-          {/* Bug report — the compact-layout home of the floating bubble. */}
+        ) : (
+          <button
+            onClick={() => setSidebarExpanded(!sidebarExpanded)}
+            className="workspace-header-control p-2"
+            title={sidebarToggleLabel}
+            aria-label={sidebarToggleLabel}
+            aria-controls="workspace-sidebar"
+            aria-expanded={sidebarExpanded}
+          >
+            {sidebarExpanded ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeftOpen className="h-5 w-5" />}
+          </button>
+        )}
+        <span className="flex items-center gap-2 border-l border-white/15 pl-3 text-sm font-semibold">
+          <img src="/img/favicon-32x32.png" alt="" className="h-5 w-5" />
+          Bambuddy
+        </span>
+        <div className="ml-auto flex items-center gap-1">
+          <button
+            onClick={toggleMode}
+            className="workspace-header-control p-2"
+            title={themeSwitchTitle}
+            aria-label={themeSwitchTitle}
+          >
+            <ThemeIcon className="h-5 w-5" />
+          </button>
+          {isSidebarCompact && (
+            <CameraLauncher placement="down" className="workspace-header-control" open={cameraListOpen} onOpenChange={setCameraListOpen} />
+          )}
           <button
             onClick={() => setBugReportOpen(true)}
-            className={`p-2 -mr-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors ${
-              bugReportLogging ? 'text-amber-500' : 'text-red-500'
-            }`}
+            className="workspace-header-control p-2"
             title={bugReportLogging ? t('bugReport.resumeReport') : t('bugReport.title')}
             aria-label={bugReportLogging ? t('bugReport.resumeReport') : t('bugReport.title')}
           >
-            <Bug className={`w-5 h-5 ${bugReportLogging ? 'animate-pulse' : ''}`} />
+            <Bug className={`h-5 w-5 ${bugReportLogging ? 'animate-pulse text-amber-400' : ''}`} />
           </button>
-        </header>
-      )}
+        </div>
+      </header>
 
       {/* Compact Drawer Backdrop */}
       {isSidebarCompact && mobileDrawerOpen && (
@@ -659,24 +671,30 @@ export function Layout() {
 
       {/* Sidebar / Mobile Drawer */}
       <aside
-        className={`bg-bambu-dark-secondary border-r border-bambu-dark-tertiary flex flex-col transition-all duration-300 ${
+        id="workspace-sidebar"
+        inert={isSidebarCompact && !mobileDrawerOpen}
+        className={`workspace-sidebar bg-bambu-dark-secondary border-r border-bambu-dark-tertiary flex flex-col transition-all duration-300 ${
           isSidebarCompact
             ? `fixed inset-y-0 left-0 z-50 w-72 transform ${mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'}`
-            : `fixed inset-y-0 left-0 z-30 ${sidebarExpanded ? 'w-64' : 'w-16'}`
+            : `fixed bottom-0 left-0 top-12 z-30 ${sidebarExpanded ? 'w-[220px]' : 'w-16'}`
         }`}
       >
-        {/* Logo */}
-        <div className={`border-b border-bambu-dark-tertiary flex items-center justify-center ${isSidebarCompact || sidebarExpanded ? 'p-4' : 'p-2'}`}>
-          <img
-            src={resolvedMode === 'dark' ? '/img/bambuddy_logo_dark_transparent.png' : '/img/bambuddy_logo_light.png'}
-            alt="Bambuddy"
-            className={isSidebarCompact || sidebarExpanded ? 'h-16 w-auto' : 'h-8 w-8 object-cover object-left'}
-          />
-        </div>
+        {isSidebarCompact && (
+          <div className="flex items-center justify-between gap-2 border-b border-bambu-dark-tertiary px-3 py-2">
+            <img
+              src={resolvedMode === 'dark' ? '/img/bambuddy_logo_dark_transparent.png' : '/img/bambuddy_logo_light.png'}
+              alt="Bambuddy"
+              className="h-7 w-auto"
+            />
+            <button onClick={() => setMobileDrawerOpen(false)} className="p-2 hover:bg-bambu-dark-tertiary" aria-label={t('common.close')}>
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        )}
 
         {/* Navigation */}
         <nav className="flex-1 p-2 overflow-y-auto">
-          <ul className="space-y-2">
+          <ul className="space-y-0.5">
             {orderedSidebarIds.map((id) => {
               const isExternal = isExternalSidebarItemId(id);
 
@@ -716,26 +734,20 @@ export function Layout() {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`flex items-center ${isSidebarCompact || sidebarExpanded ? 'gap-3 px-4' : 'justify-center px-2'} py-3 rounded-lg transition-colors group text-bambu-gray-light hover:bg-bambu-dark-tertiary hover:text-white`}
-                        title={!isSidebarCompact && !sidebarExpanded ? link.name : undefined}
+                        className={sidebarLinkClass}
+                        title={showSidebarLabels ? undefined : link.name}
                       >
                         {linkIcon}
-                        {(isSidebarCompact || sidebarExpanded) && <span>{link.name}</span>}
+                        <span className={showSidebarLabels ? 'truncate' : 'sr-only'}>{link.name}</span>
                       </a>
                     ) : (
                       <NavLink
                         to={`/external/${link.id}`}
-                        className={({ isActive }) =>
-                          `flex items-center ${isSidebarCompact || sidebarExpanded ? 'gap-3 px-4' : 'justify-center px-2'} py-3 rounded-lg transition-colors group ${
-                            isActive
-                              ? 'bg-bambu-green text-white'
-                              : 'text-bambu-gray-light hover:bg-bambu-dark-tertiary hover:text-white'
-                          }`
-                        }
-                        title={!isSidebarCompact && !sidebarExpanded ? link.name : undefined}
+                        className={sidebarLinkClass}
+                        title={showSidebarLabels ? undefined : link.name}
                       >
                         {linkIcon}
-                        {(isSidebarCompact || sidebarExpanded) && <span>{link.name}</span>}
+                        <span className={showSidebarLabels ? 'truncate' : 'sr-only'}>{link.name}</span>
                       </NavLink>
                     )}
                   </li>
@@ -752,7 +764,6 @@ export function Layout() {
                 const showBadge = showQueueBadge || showArchiveBadge;
                 const showClearPlateDot = id === 'printers' && needsClearPlate;
 
-                const expanded = isSidebarCompact || sidebarExpanded;
                 // The camera list from any page (#2737), on the row of the page
                 // the cameras belong to. The drawer's copy is not the one the C
                 // key opens: in the compact layout that is the header's.
@@ -761,15 +772,14 @@ export function Layout() {
                   // past it: a 16px corner button, shown on hover or focus.
                   <div
                     className={`absolute ${
-                      expanded
+                      showSidebarLabels
                         ? 'right-2 top-1/2 -translate-y-1/2'
                         : `right-0 top-0.5 ${cameraListOpen ? '' : 'opacity-0 group-hover/printers:opacity-100 focus-within:opacity-100'}`
                     }`}
                   >
                     <CameraLauncher
                       placement="side"
-                      size={expanded ? 'sm' : 'xs'}
-                      onAccent={location.pathname === '/'}
+                      size={showSidebarLabels ? 'sm' : 'xs'}
                       {...(isSidebarCompact ? {} : { open: cameraListOpen, onOpenChange: setCameraListOpen })}
                     />
                   </div>
@@ -779,14 +789,8 @@ export function Layout() {
                   <li key={id} className={id === 'printers' ? 'relative group/printers' : undefined}>
                     <NavLink
                       to={to}
-                      className={({ isActive }) =>
-                        `flex items-center ${isSidebarCompact || sidebarExpanded ? 'gap-3 px-4' : 'justify-center px-2'} py-3 rounded-lg transition-colors group ${
-                          isActive
-                            ? 'bg-bambu-green text-white'
-                            : 'text-bambu-gray-light hover:bg-bambu-dark-tertiary hover:text-white'
-                        }`
-                      }
-                      title={!isSidebarCompact && !sidebarExpanded ? t(labelKey) : undefined}
+                      className={`${sidebarLinkClass} ${id === 'printers' && showSidebarLabels ? 'pr-9' : ''}`}
+                      title={showSidebarLabels ? undefined : t(labelKey)}
                     >
                       <div className="relative">
                         <Icon className="w-5 h-5 flex-shrink-0" />
@@ -801,7 +805,7 @@ export function Layout() {
                           </span>
                         )}
                       </div>
-                      {(isSidebarCompact || sidebarExpanded) && <span>{t(labelKey)}</span>}
+                      <span className={showSidebarLabels ? 'truncate' : 'sr-only'}>{t(labelKey)}</span>
                     </NavLink>
                     {cameraLauncher}
                   </li>
@@ -811,28 +815,11 @@ export function Layout() {
           </ul>
         </nav>
 
-        {/* Collapse toggle - hide on compact sidebar */}
-        {!isSidebarCompact && (
-          <button
-            onClick={() => setSidebarExpanded(!sidebarExpanded)}
-            className="p-2 mx-2 mb-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white flex items-center justify-center"
-            title={sidebarExpanded ? t('nav.collapseSidebar') : t('nav.expandSidebar')}
-          >
-            {sidebarExpanded ? (
-              <ChevronLeft className="w-5 h-5" />
-            ) : (
-              <ChevronRight className="w-5 h-5" />
-            )}
-          </button>
-        )}
-
         {/* Footer */}
         <div className="flex-shrink-0 p-2 border-t border-bambu-dark-tertiary">
           {isSidebarCompact || sidebarExpanded ? (
             <div className="flex flex-col gap-2">
-              {/* Top row: icons. 32px each with no gap so seven fit the 239px
-                  of an expanded sidebar -- announcements, System, GitHub,
-                  shortcuts, theme, password, logout -- without wrapping. */}
+              {/* Utility actions wrap when optional controls are present. */}
               <div className="flex items-center justify-center flex-wrap [&>a]:p-1.5 [&>button]:p-1.5 [&>span]:p-1.5 [&>div>button]:p-1.5">
                 {hasSwitchbarPlugs && (
                   <div className="relative">
@@ -905,13 +892,6 @@ export function Layout() {
                   title={t('nav.keyboardShortcuts')}
                 >
                   <Keyboard className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={toggleMode}
-                  className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                  title={themeSwitchTitle}
-                >
-                  <ThemeIcon className="w-5 h-5" />
                 </button>
                 {authEnabled && user && (
                   <>
@@ -1028,13 +1008,6 @@ export function Layout() {
               >
                 <Keyboard className="w-5 h-5" />
               </button>
-              <button
-                onClick={toggleMode}
-                className="p-2 rounded-lg hover:bg-bambu-dark-tertiary transition-colors text-bambu-gray-light hover:text-white"
-                title={themeSwitchTitle}
-              >
-                <ThemeIcon className="w-5 h-5" />
-              </button>
               {authEnabled && user && (
                 <>
                   <button
@@ -1059,8 +1032,8 @@ export function Layout() {
       </aside>
 
       {/* Main content */}
-      <main className={`flex-1 bg-bambu-dark overflow-auto transition-all duration-300 ${
-        isSidebarCompact ? 'mt-14' : sidebarExpanded ? 'ml-64' : 'ml-16'
+      <main className={`mt-12 min-w-0 flex-1 bg-bambu-dark overflow-auto transition-all duration-300 ${
+        isSidebarCompact ? '' : sidebarExpanded ? 'ml-[220px]' : 'ml-16'
       }`}>
         {/* Debug logging indicator */}
         {debugLoggingState?.enabled && (
@@ -1367,13 +1340,9 @@ export function Layout() {
           </Card>
         </div>
       )}
-      {/* The panel always mounts here, at the Layout root. It must not move
-          into the header alongside its compact-layout trigger: the header is
-          `fixed z-40` and so its own stacking context, which would cap the
-          z-50 panel at the header's level and bury it under every ordinary
-          modal in the app. */}
+      {/* Mount at the Layout root so the panel can stack above the header. */}
       <BugReportBubble
-        showTrigger={!isSidebarCompact}
+        showTrigger={false}
         open={bugReportOpen}
         onOpenChange={setBugReportOpen}
         onLoggingChange={setBugReportLogging}

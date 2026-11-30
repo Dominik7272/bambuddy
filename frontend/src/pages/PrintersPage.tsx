@@ -1343,7 +1343,7 @@ function StatusSummaryBar({ printers }: { printers: Printer[] | undefined }) {
   ];
 
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-4 gap-y-2 text-bambu-gray">
+    <div className="flex flex-wrap items-center gap-3 gap-y-2 text-sm tabular-nums text-bambu-gray">
       {badges.map(({ count, dot, label }) => count > 0 && (
         <div key={label} className="flex items-center gap-1.5">
           <div className={`w-2 h-2 rounded-full ${dot}`} />
@@ -3990,7 +3990,7 @@ function PrinterCard({
       )}
       <CardContent className={`${cardSize >= 3 ? 'p-5' : ''} flex flex-1 flex-col`}>
         {/* Header */}
-        <div className={getSpacing()}>
+        <div className={`border-b border-bambu-dark-tertiary pb-2.5 ${getSpacing()}`}>
           {/* Top row: Image, Name, Menu */}
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -4003,7 +4003,7 @@ function PrinterCard({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
-                    <h3 className={`font-semibold text-white ${getTitleSize()}`}>{printer.name}</h3>
+                    <h3 className={`break-words font-semibold text-white ${getTitleSize()}`}>{printer.name}</h3>
                     {/* Connection indicator dot for compact mode */}
                     {viewMode === 'compact' && (() => {
                       const hmsErrors = status?.connected && status.hms_errors ? filterKnownHMSErrors(status.hms_errors) : [];
@@ -4503,7 +4503,7 @@ function PrinterCard({
                   const canSkipObjects = isActivePrint && objectCount !== 1 && hasPermission('printers:control');
 
                   return (
-                    <div className="p-2 bg-bambu-dark rounded-[10px] relative overflow-hidden">
+                    <div className="relative overflow-hidden rounded-md border border-bambu-dark-tertiary bg-bambu-dark p-2">
                       <button
                         onClick={() => setShowSkipObjectsModal(true)}
                         disabled={!canSkipObjects}
@@ -4543,7 +4543,7 @@ function PrinterCard({
                           <p className={`min-h-[18px] truncate pr-8 text-sm ${printName ? 'text-white' : 'text-bambu-gray/70'}`}>
                             {printName || t('printers.noActiveJob', 'No active job')}
                           </p>
-                          <div className="flex h-3 items-center gap-2 text-sm">
+                          <div className="flex h-3 items-center gap-2 text-sm tabular-nums">
                             <div className="h-1.5 min-w-0 flex-1 rounded-full bg-bambu-dark-tertiary">
                               <div
                                 className={`${isActivePrint ? (status.state === 'PAUSE' ? 'bg-status-warning' : 'bg-bambu-green') : showRetainedPrint ? 'bg-bambu-green' : 'bg-bambu-dark-tertiary'} h-1.5 rounded-full transition-all`}
@@ -5507,7 +5507,7 @@ function PrinterCard({
 
                       return (
                         // The AMS 3H card is ten half-slot columns wide: five slots, nine gaps.
-                        <div key={ams.id} style={cardAms3h ? getAmsCardStyle(5, 9) : getAmsCardStyle(4)} className="min-w-0 p-2 bg-bambu-dark rounded-[10px] space-y-1">
+                        <div key={ams.id} style={cardAms3h ? getAmsCardStyle(5, 9) : getAmsCardStyle(4)} className="min-w-0 space-y-1 rounded-md bg-bambu-dark p-2">
                             {/* Header: Label + Stats (no icon) */}
                             <div className="flex w-full min-h-7 items-center justify-between gap-2 rounded-lg bg-bambu-dark-secondary px-2 py-1">
                               <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -6166,7 +6166,7 @@ function PrinterCard({
                           maxWidth: `calc(4 * ${slotMinWidth} + 3 * 0.25rem + 1rem)`,
                         };
                         return (
-                          <div key={ams.id} style={htCardStyle} className="min-w-0 p-2 bg-bambu-dark rounded-[10px] space-y-1">
+                          <div key={ams.id} data-ams-kind="ht" style={htCardStyle} className="min-w-0 space-y-1 rounded-md bg-bambu-dark p-2">
                             {/* Row 1: Label + Nozzle + Drying */}
                             <div className="flex w-full min-h-7 items-center gap-1.5 rounded-lg bg-bambu-dark-secondary px-2 py-1">
                               {/* AMS name — hover to see serial, firmware, and edit friendly name */}
@@ -6465,7 +6465,7 @@ function PrinterCard({
                           ? [...status.vt_tray].filter((vt) => vt.tray_type || rackExternalAssigned(vt)).sort((a, b) => (b.id ?? 254) - (a.id ?? 254))
                           : [...status.vt_tray].sort((a, b) => (a.id ?? 254) - (b.id ?? 254));
                         return (
-                        <div style={getAmsCardStyle(Math.max(1, shownExternals.length))} className="min-w-0 p-2 bg-bambu-dark rounded-[10px] space-y-1">
+                        <div style={getAmsCardStyle(Math.max(1, shownExternals.length))} className="min-w-0 space-y-1 rounded-md bg-bambu-dark p-2">
                           <div className="flex w-full min-h-7 items-center gap-1.5 rounded-lg bg-bambu-dark-secondary px-2 py-1">
                             <span className="block min-w-0 flex-1 truncate text-[length:var(--pc-t10,10px)] text-white font-medium">{t('printers.external')}</span>
                           </div>
@@ -6760,7 +6760,7 @@ function PrinterCard({
               </span>
               <div className="flex-1 h-[2px] bg-bambu-dark-tertiary" />
             </div>
-            <div className="flex items-center gap-2 rounded-[10px] bg-bambu-dark p-2">
+            <div className="flex items-center gap-2 rounded-md bg-bambu-dark p-2">
               {/* Plug name + current power */}
               <div className="flex items-center gap-2 min-w-0 pl-1">
                 <Zap className="w-[var(--pc-i4,1rem)] h-[var(--pc-i4,1rem)] text-bambu-gray flex-shrink-0" />
@@ -9842,7 +9842,9 @@ export function PrintersPage() {
 
     const searchMinimumWidth = 220;
     const gapWidth = 8;
-    const shouldCompact = expandedToolbarWidthRef.current > 0 && toolbar.clientWidth < expandedToolbarWidthRef.current + searchMinimumWidth + gapWidth;
+    const toolbarStyle = getComputedStyle(toolbar);
+    const contentWidth = toolbar.clientWidth - parseFloat(toolbarStyle.paddingLeft || '0') - parseFloat(toolbarStyle.paddingRight || '0');
+    const shouldCompact = expandedToolbarWidthRef.current > 0 && contentWidth < expandedToolbarWidthRef.current + searchMinimumWidth + gapWidth;
     setCompactToolbar(prev => (prev === shouldCompact ? prev : shouldCompact));
   }, []);
 
@@ -10120,16 +10122,15 @@ export function PrintersPage() {
   );
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="space-y-3 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <PrinterIcon className="w-7 h-7 text-bambu-green" />
+    <div className="p-3 md:p-5">
+      <div className="mb-3 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h1 className="workspace-page-title text-white">
             {t('printers.title')}
           </h1>
           <StatusSummaryBar printers={printers} />
         </div>
-        <div ref={toolbarRef} className="relative flex items-center gap-2">
+        <div ref={toolbarRef} className="workspace-toolbar relative flex items-center gap-2">
           {/* Only show search bar when printers exist */}
           {printers && printers.length > 0 && (
             <div className="relative min-w-0 flex-1">
@@ -10144,7 +10145,7 @@ export function PrintersPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('printers.search')}
                 aria-label={t('printers.search')}
-                className="w-full h-8 pl-9 pr-8 bg-bambu-dark border border-bambu-dark-tertiary rounded-lg text-white text-sm placeholder:text-bambu-gray/50 focus:outline-none focus:border-bambu-green"
+                className="w-full h-8 pl-9 pr-8 bg-bambu-dark border border-bambu-dark-tertiary rounded-lg text-white text-sm placeholder:text-bambu-gray focus:outline-none focus:border-bambu-green"
               />
               {search && (
                 <button

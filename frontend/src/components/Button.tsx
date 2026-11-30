@@ -17,9 +17,8 @@ export function Button({
     'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-bambu-dark disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants = {
-    primary: 'bg-bambu-green hover:bg-bambu-green-light text-white focus:ring-bambu-green',
-    secondary:
-      'bg-bambu-dark-tertiary hover:bg-bambu-gray-dark text-white focus:ring-bambu-gray',
+    primary: 'shared-button--primary focus:ring-bambu-green',
+    secondary: 'shared-button--secondary focus:ring-bambu-gray',
     danger: 'bg-red-600 hover:bg-red-700 text-white focus:ring-red-500',
     ghost:
       'bg-transparent hover:bg-bambu-dark-tertiary text-bambu-gray-light hover:text-white',

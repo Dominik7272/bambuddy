@@ -121,8 +121,7 @@ async function slotGridColumns(): Promise<string> {
 /** The AMS-HT card's own sizing — it is the unit whose readings sit beside the slot. */
 async function htCardStyle(): Promise<CSSStyleDeclaration> {
   return waitFor(() => {
-    const el = [...document.querySelectorAll<HTMLElement>('#printer-card-1 [class*="rounded-[10px]"]')]
-      .find((d) => /^HT-/.test((d.textContent || '').trim()));
+    const el = document.querySelector<HTMLElement>('#printer-card-1 [data-ams-kind="ht"]');
     if (!el) throw new Error('AMS-HT card not rendered');
     return el.style;
   });
@@ -134,8 +133,7 @@ async function htCardStyle(): Promise<CSSStyleDeclaration> {
  */
 async function htSlotStyle(): Promise<CSSStyleDeclaration> {
   return waitFor(() => {
-    const card = [...document.querySelectorAll<HTMLElement>('#printer-card-1 [class*="rounded-[10px]"]')]
-      .find((d) => /^HT-/.test((d.textContent || '').trim()));
+    const card = document.querySelector<HTMLElement>('#printer-card-1 [data-ams-kind="ht"]');
     const el = card?.querySelector<HTMLElement>('[style*="max-width"]');
     if (!el) throw new Error('AMS-HT slot not rendered');
     return el.style;

@@ -51,7 +51,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
     const stored = localStorage.getItem('theme-mode') as ThemeMode | null;
     const legacy = localStorage.getItem('theme') as ThemeMode | null;
-    return stored || legacy || 'dark';
+    return stored || legacy || 'light';
   });
 
   // System preference detection
@@ -73,10 +73,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Dark mode settings
   const [darkStyle, setDarkStyleState] = useState<ThemeStyle>(() => {
-    return (localStorage.getItem('dark-style') as ThemeStyle) || 'vibrant';
+    return (localStorage.getItem('dark-style') as ThemeStyle) || 'classic';
   });
   const [darkBackground, setDarkBackgroundState] = useState<DarkBackground>(() => {
-    return (localStorage.getItem('dark-background') as DarkBackground) || 'cool';
+    return (localStorage.getItem('dark-background') as DarkBackground) || 'neutral';
   });
   const [darkAccent, setDarkAccentState] = useState<ThemeAccent>(() => {
     return (localStorage.getItem('dark-accent') as ThemeAccent) || 'green';

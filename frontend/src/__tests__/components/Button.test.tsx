@@ -48,14 +48,14 @@ describe('Button', () => {
       render(<Button>Primary</Button>);
 
       const button = screen.getByRole('button');
-      expect(button.className).toContain('bg-bambu-green');
+      expect(button).toHaveClass('shared-button--primary');
     });
 
     it('applies secondary variant styles', () => {
       render(<Button variant="secondary">Secondary</Button>);
 
       const button = screen.getByRole('button');
-      expect(button.className).toContain('bg-bambu-dark-tertiary');
+      expect(button).toHaveClass('shared-button--secondary');
     });
 
     it('applies danger variant styles', () => {
@@ -130,7 +130,7 @@ describe('Button', () => {
 
     const button = screen.getByRole('button');
     expect(button.className).toContain('custom-class');
-    expect(button.className).toContain('bg-bambu-green'); // Still has default styles
+    expect(button).toHaveClass('shared-button--primary');
   });
 
   // Disabled styles test
